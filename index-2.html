@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aether Echoes v0.2.7</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="grain"></div>
+<div id="cursor-glow"></div>
+<div id="vfx-screen"></div>
+<div class="notif" id="notif"></div>
+
+<!-- ── ULT FLASH OVERLAY ── -->
+<div id="ult-flash-overlay" class="hidden">
+  <div class="ult-flash-bg" id="ult-flash-bg"></div>
+  <div class="ult-flash-lines"></div>
+  <div class="ult-flash-name" id="ult-flash-name">CHARACTER NAME</div>
+  <div class="ult-flash-skill" id="ult-flash-skill">Ultimate Skill</div>
+</div>
+<!-- ── BONUS ATTACK BANNER ── (created by JS when triggered) -->
+
+<div id="status-popup-overlay" onclick="if(event.target===this)closeStatusPopup()">
+  <div id="status-popup-box">
+    <div class="spu-header">
+      <div class="spu-icon" id="spu-icon"></div>
+      <div class="spu-title-col">
+        <div class="spu-name" id="spu-name">Effect</div>
+        <div class="spu-type-lbl" id="spu-type-lbl">Status</div>
+      </div>
+      <button class="spu-close" onclick="closeStatusPopup()">✕</button>
+    </div>
+    <div class="spu-badges" id="spu-badges"></div>
+    <div class="spu-divider"></div>
+    <div class="spu-desc" id="spu-desc"></div>
+    <div class="spu-rows" id="spu-rows"></div>
+  </div>
+</div>
+
+<!-- ── MAIN MENU ── -->
+<div class="screen active" id="screen-main">
+  <div>
+    <div class="main-logo">
+      <h1 id="logo-title"><span id="logo-aether">Aether</span> <span id="logo-echoes">Echoes</span></h1>
+      <div class="subtitle" id="menu-subtitle">Chronicles of the Fractured Sky</div>
+      <div class="version-tag">v0.2.7 — Gideon Rework</div>
+    </div>
+    <div class="divider-line"></div>
+    <nav>
+      <ul class="menu-list" id="main-menu-list">
+        <li><button class="menu-btn" data-action="battle"><span class="btn-marker"></span><span class="btn-text" data-key="battle" data-text="Start Battle">Start Battle</span><span class="btn-hint" data-key="hintBattle">Quick combat encounter</span></button></li>
+        <li><button class="menu-btn" data-action="simulated"><span class="btn-marker"></span><span class="btn-text" data-key="simulated" data-text="Simulated Universe">Simulated Universe</span><span class="btn-hint" data-key="hintSimulated">Roguelite endless mode</span></button></li>
+        <li><button class="menu-btn" data-action="hall"><span class="btn-marker"></span><span class="btn-text" data-key="hall" data-text="Forgotten Hall">Forgotten Hall</span><span class="btn-hint" data-key="hintHall">Challenge mode — wave survival</span></button></li>
+        <li><button class="menu-btn" data-action="browser"><span class="btn-marker"></span><span class="btn-text" data-key="browser" data-text="Character Browser">Character Browser</span><span class="btn-hint" data-key="hintBrowser">Inspect characters &amp; artifacts</span></button></li>
+        <li><button class="menu-btn" data-action="team"><span class="btn-marker"></span><span class="btn-text" data-key="team" data-text="Team Setup">Team Setup</span><span class="btn-hint" data-key="hintTeam">Configure your party of four</span></button></li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<div class="main-bottom" id="main-bottom">
+  <div><span class="bottom-tag" data-key="copyright">© 2025 Aether Echoes Project</span></div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <button class="bottom-btn" id="btn-terminal-footer" style="display:none" data-key="terminalBtn">Terminal</button>
+    <button class="settings-btn" id="btn-settings">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span data-key="settingsBtn">Settings</span>
+    </button>
+    <button class="bottom-btn" id="btn-exit" style="border-color:rgba(200,80,80,.3);color:var(--danger)" data-key="exitBtn">Exit</button>
+  </div>
+</div>
+
+<!-- ── PLACEHOLDERS ── -->
+<!-- ── BATTLE SCREEN ── -->
+<div class="screen" id="screen-battle">
+  <!-- 3D Environment -->
+  <div class="btl-env" id="btl-env">
+    <!-- Background layers -->
+    <div class="btl-bg-far"></div>
+    <div class="btl-bg-mid"></div>
+    <div class="btl-floor"></div>
+    <div class="btl-fog"></div>
+    <!-- Enemy zone -->
+    <div class="btl-enemy-zone" id="btl-enemy-zone"></div>
+    <!-- Ally zone -->
+    <div class="btl-ally-zone" id="btl-ally-zone"></div>
+    <!-- VFX layer -->
+    <canvas class="btl-vfx-canvas" id="btl-vfx-canvas"></canvas>
+  </div>
+
+  <!-- TOP UI: Turn order panel -->
+  <div class="btl-top-bar" id="btl-top-bar">
+    <div class="btl-turn-order" id="btl-turn-order"></div>
+    <div class="btl-sp-panel" id="btl-sp-panel">
+      <div class="btl-sp-label">SP</div>
+      <div class="btl-sp-num" id="btl-sp-num">3</div>
+      <div class="btl-sp-dots" id="btl-sp-dots"></div>
+    </div>
+    <div id="btl-wave-badge" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:.2em;
+      color:var(--accent);padding:4px 12px;border:1px solid var(--accent-glow);border-radius:3px;
+      background:rgba(0,0,0,.3);white-space:nowrap;">WAVE 1/3</div>
+    <div class="btl-top-btns">
+      <button class="btl-top-btn" id="btl-speed-btn" onclick="toggleBattleSpeed()" title="Speed">x1</button>
+      <button class="btl-top-btn" id="btl-info-btn" onclick="openBattleInfo()" title="Info">ℹ</button>
+      <button class="btl-top-btn btl-pause-btn" id="btl-pause-btn" onclick="toggleBattlePause()" title="Pause">⏸</button>
+      <button class="btl-top-btn btl-back-btn" onclick="exitBattle()" title="Exit">✕</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM UI: Ally icons -->
+  <div class="btl-bottom-bar" id="btl-bottom-bar"></div>
+
+  <!-- Battle log (side) -->
+  <div class="btl-log" id="btl-log"></div>
+
+  <!-- Pause overlay -->
+  <div class="btl-pause-overlay" id="btl-pause-overlay" style="display:none;">
+    <div class="btl-pause-box">
+      <div class="btl-pause-title" id="pause-title-txt">PAUSED</div>
+      <button class="btl-pause-resume" id="pause-resume-txt" onclick="toggleBattlePause()">Resume</button>
+      <button class="btl-pause-exit" id="pause-exit-txt" onclick="exitBattle()">Exit Battle</button>
+    </div>
+  </div>
+</div>
+<div class="screen" id="screen-simulated"><div class="screen-placeholder"><div class="ph-lock-icon">∞</div><div class="ph-title" data-key="simulated">Simulated Universe</div><div class="ph-sub" data-key="hintSimulated">Roguelite endless mode</div><button class="ph-back" data-back="main" data-key="backMenu">← Return to Menu</button></div></div>
+<div class="screen" id="screen-hall"><div class="screen-placeholder"><div class="ph-lock-icon">◈</div><div class="ph-title" data-key="hall">Forgotten Hall</div><div class="ph-sub" data-key="hintHall">Challenge mode — wave survival</div><button class="ph-back" data-back="main" data-key="backMenu">← Return to Menu</button></div></div>
+<!-- ── TEAM SETUP SCREEN ── -->
+<div class="screen" id="screen-team">
+  <div class="ts-wrap">
+    <div class="ts-header">
+      <button class="ph-back" data-back="main" data-key="backMenu">← Return to Menu</button>
+      <div class="ts-title">Team Setup</div>
+      <div class="ts-subtitle">Configure your party of four</div>
+    </div>
+    <div class="ts-picker-bar" id="ts-picker-bar">
+      <div class="ts-picker-label">Select Character</div>
+      <div class="ts-picker-scroll" id="ts-picker-scroll"></div>
+    </div>
+    <div class="ts-main">
+      <div class="ts-slots" id="ts-slots">
+        <div class="ts-slot" id="ts-slot-0" data-idx="0" onclick="selectTeamSlot(0)">
+          <div class="ts-slot-inner"><div class="ts-slot-avatar" id="ts-slot-av-0">+</div><div class="ts-slot-name" id="ts-slot-name-0">Empty</div><div class="ts-slot-meta" id="ts-slot-meta-0">Slot 1</div><div class="ts-slot-elem-dot" id="ts-slot-dot-0"></div><div class="ts-slot-remove" id="ts-slot-rm-0" onclick="removeTeamMember(0,event)">✕</div></div>
+          <div class="ts-slot-particles" id="ts-slot-pts-0"></div>
+        </div>
+        <div class="ts-slot" id="ts-slot-1" data-idx="1" onclick="selectTeamSlot(1)">
+          <div class="ts-slot-inner"><div class="ts-slot-avatar" id="ts-slot-av-1">+</div><div class="ts-slot-name" id="ts-slot-name-1">Empty</div><div class="ts-slot-meta" id="ts-slot-meta-1">Slot 2</div><div class="ts-slot-elem-dot" id="ts-slot-dot-1"></div><div class="ts-slot-remove" id="ts-slot-rm-1" onclick="removeTeamMember(1,event)">✕</div></div>
+          <div class="ts-slot-particles" id="ts-slot-pts-1"></div>
+        </div>
+        <div class="ts-slot" id="ts-slot-2" data-idx="2" onclick="selectTeamSlot(2)">
+          <div class="ts-slot-inner"><div class="ts-slot-avatar" id="ts-slot-av-2">+</div><div class="ts-slot-name" id="ts-slot-name-2">Empty</div><div class="ts-slot-meta" id="ts-slot-meta-2">Slot 3</div><div class="ts-slot-elem-dot" id="ts-slot-dot-2"></div><div class="ts-slot-remove" id="ts-slot-rm-2" onclick="removeTeamMember(2,event)">✕</div></div>
+          <div class="ts-slot-particles" id="ts-slot-pts-2"></div>
+        </div>
+        <div class="ts-slot" id="ts-slot-3" data-idx="3" onclick="selectTeamSlot(3)">
+          <div class="ts-slot-inner"><div class="ts-slot-avatar" id="ts-slot-av-3">+</div><div class="ts-slot-name" id="ts-slot-name-3">Empty</div><div class="ts-slot-meta" id="ts-slot-meta-3">Slot 4</div><div class="ts-slot-elem-dot" id="ts-slot-dot-3"></div><div class="ts-slot-remove" id="ts-slot-rm-3" onclick="removeTeamMember(3,event)">✕</div></div>
+          <div class="ts-slot-particles" id="ts-slot-pts-3"></div>
+        </div>
+      </div>
+      <div class="ts-detail" id="ts-detail">
+        <div class="ts-detail-inner" id="ts-detail-inner"></div>
+      </div>
+    </div>
+    <div class="ts-footer">
+      <div class="ts-team-power" id="ts-team-power">Team Power: —</div>
+      <div class="ts-elem-summary" id="ts-elem-summary"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CHARACTER BROWSER SCREEN ── -->
+<div class="screen" id="screen-browser">
+  <div class="cb-wrap">
+    <div class="cb-header">
+      <div class="cb-title" data-key="browser">Character Browser</div>
+      <button class="cb-close" data-back="main" data-key="backMenu">← Return to Menu</button>
+    </div>
+    <div class="cb-icon-bar-wrap">
+      <div class="cb-icon-bar"><div class="cb-icon-scroll" id="cb-icon-scroll"></div></div>
+    </div>
+    <div class="cb-body">
+      <!-- Left nav -->
+      <div class="cb-left-nav" id="cb-left-nav">
+        <button class="cbn-btn active" data-tab="character">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
+          <span data-key="tabCharacter">Character</span>
+        </button>
+        <button class="cbn-btn" data-tab="upgrade">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          <span data-key="tabUpgrade">Upgrade</span>
+        </button>
+        <button class="cbn-btn" data-tab="skills">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span data-key="tabSkills">Skills</span>
+        </button>
+        <button class="cbn-btn" data-tab="weapon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M2 20l.5-.5"/></svg>
+          <span data-key="tabWeapon">Weapon</span>
+        </button>
+        <button class="cbn-btn" data-tab="gear">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 4v16M16 4v16M2 12h20"/></svg>
+          <span data-key="tabGear">Gear</span>
+        </button>
+      </div>
+      <!-- Main panel -->
+      <div id="cb-main-panel" style="flex:1;display:flex;overflow:hidden;position:relative;">
+        <div class="cb-nochar" id="cb-nochar">
+          <div class="cb-nochar-icon">◎</div>
+          <div class="ph-title" style="font-size:20px" data-key="selectChar">Select a Character</div>
+          <div class="ph-sub" data-key="selectCharSub">Choose from the bar above</div>
+        </div>
+        <!-- Character tab -->
+        <div class="cb-charview" id="cb-tab-character" style="display:none;">
+          <div class="cbv-center">
+            <div class="cbv-char-art">
+              <div class="cbv-avatar-big" id="cbv-avatar" style="color:#7a8fff;border-color:#7a8fff;">A</div>
+            </div>
+          </div>
+          <div class="cbv-right" id="cbv-info">
+            <div class="cbv-name-row">
+              <div class="cbv-charname" id="cbv-name">—</div>
+              <div class="cbv-level-badge" id="cbv-level-badge">Lv.1</div>
+            </div>
+            <div class="cbv-elem-row">
+              <div class="cbv-elem-icon" id="cbv-elem-icon" style="border-color:#7a8fff;color:#7a8fff;">✦</div>
+              <span class="cbv-elem-label" id="cbv-elem-label">Element</span>
+            </div>
+            <div class="cbv-path-row">
+              <div class="cbv-path-icon" id="cbv-path-icon">◈</div>
+              <span class="cbv-path-label" id="cbv-path-label">Path</span>
+            </div>
+            <div class="cbv-stats" id="cbv-stats"></div>
+            <button class="cbv-more-btn" id="cbv-more-btn" data-key="moreStats">All stats  →</button>
+          </div>
+          <div class="cbv-allstats" id="cbv-allstats">
+            <div class="cbv-allstats-title"><span data-key="allStats">All Statistics</span><button class="cbv-allstats-close" id="cbv-allstats-close">✕</button></div>
+            <div id="cbv-allstats-body"></div>
+          </div>
+        </div>
+        <!-- Upgrade tab -->
+        <div class="cb-upgrade-view" id="cb-tab-upgrade" style="display:none;">
+          <!-- Left: character art -->
+          <div class="cup-left">
+            <div class="cup-avatar-wrap">
+              <div class="cbv-avatar-big cup-avatar" id="cup-avatar" style="color:#7a8fff;border-color:#7a8fff;">A</div>
+              <div class="cup-char-name" id="cup-char-name">—</div>
+              <div class="cup-char-meta" id="cup-char-meta">—</div>
+            </div>
+          </div>
+          <!-- Right: upgrade panel -->
+          <div class="cup-right">
+            <div class="cup-panel">
+              <!-- Level display -->
+              <div class="cup-level-header">
+                <div class="cup-lv-block">
+                  <span class="cup-lv-label">Lv.</span><span class="cup-lv-cur" id="cup-lv-cur">1</span>
+                </div>
+                <div class="cup-lv-arrow">→</div>
+                <div class="cup-lv-block">
+                  <span class="cup-lv-label">Lv.</span><span class="cup-lv-next" id="cup-lv-next">2</span>
+                </div>
+              </div>
+              <!-- Step slider -->
+              <div class="cup-slider-wrap">
+                <div class="cup-slider-label">Levels per upgrade: <span id="cup-step-val" style="color:var(--accent);font-weight:700;">1</span></div>
+                <input type="range" class="cup-slider" id="cup-step-slider" min="1" max="10" value="1" oninput="onUpgradeSlider(this.value)">
+                <div class="cup-slider-ticks"><span>1</span><span>5</span><span>10</span></div>
+              </div>
+              <!-- Stat comparison -->
+              <div class="cup-stats-compare" id="cup-stats-compare"></div>
+              <!-- Resources row -->
+              <div class="cup-resources">
+                <div class="cup-res-title">Required Resources</div>
+                <div class="cup-res-row">
+                  <div class="cup-res-item" title="XP Shards"><span class="cup-res-icon">💠</span><span class="cup-res-qty" id="cup-res-xp">×24</span></div>
+                  <div class="cup-res-item" title="Aether Crystals"><span class="cup-res-icon">🔮</span><span class="cup-res-qty" id="cup-res-crystals">×8</span></div>
+                  <div class="cup-res-item" title="Core Fragments"><span class="cup-res-icon">⚗️</span><span class="cup-res-qty" id="cup-res-frags">×3</span></div>
+                </div>
+                <div class="cup-gold-row"><span class="cup-gold-icon">🪙</span><span class="cup-gold-val" id="cup-gold-val">1 200 gold required</span></div>
+              </div>
+              <!-- Action buttons -->
+              <button class="cup-btn-upgrade" id="cup-btn-upgrade" onclick="doUpgrade()">
+                <span class="cup-btn-icon">⬆</span> Upgrade
+              </button>
+              <button class="cup-btn-downgrade" id="cup-btn-downgrade" onclick="doDowngrade()">
+                <span class="cup-btn-icon">⬇</span> Downgrade (debug)
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Skills tab -->
+        <div class="cb-skills-view" id="cb-tab-skills" style="display:none;">
+          <!-- Left: character (larger, shifted right) -->
+          <div class="csk-left">
+            <div class="csk-avatar-wrap">
+              <div class="cbv-avatar-big csk-avatar" id="csk-avatar" style="color:#7a8fff;border-color:#7a8fff;">A</div>
+              <div class="csk-char-name" id="csk-char-name">—</div>
+              <div class="csk-char-level" id="csk-char-level">Lv. 1</div>
+            </div>
+          </div>
+          <!-- Right: diamond skill buttons -->
+          <div class="csk-right">
+            <div class="csk-diamond-wrap">
+              <!-- TOP: Ultimate -->
+              <button class="csk-btn csk-btn-top" id="csk-btn-ultimate" onclick="openSkillPopup('ultimate')">
+                <span class="csk-btn-icon">✦</span>
+                <span class="csk-btn-label">Ultimate</span>
+              </button>
+              <!-- LEFT: Basic Attack -->
+              <button class="csk-btn csk-btn-left" id="csk-btn-basic" onclick="openSkillPopup('basic')">
+                <span class="csk-btn-icon">⚔</span>
+                <span class="csk-btn-label">Basic</span>
+              </button>
+              <!-- CENTER: decorative node -->
+              <div class="csk-center-node" id="csk-center-node">◈</div>
+              <!-- RIGHT: Skill -->
+              <button class="csk-btn csk-btn-right" id="csk-btn-skill" onclick="openSkillPopup('skill')">
+                <span class="csk-btn-icon">⚡</span>
+                <span class="csk-btn-label">Skill</span>
+              </button>
+              <!-- BOTTOM: Talent -->
+              <button class="csk-btn csk-btn-bottom" id="csk-btn-talent" onclick="openSkillPopup('talent')">
+                <span class="csk-btn-icon">◎</span>
+                <span class="csk-btn-label">Talent</span>
+              </button>
+              <!-- Connector lines -->
+              <svg class="csk-lines" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <line x1="150" y1="90" x2="150" y2="150" stroke="currentColor" stroke-width="1" opacity="0.25"/>
+                <line x1="90" y1="150" x2="150" y2="150" stroke="currentColor" stroke-width="1" opacity="0.25"/>
+                <line x1="150" y1="150" x2="210" y2="150" stroke="currentColor" stroke-width="1" opacity="0.25"/>
+                <line x1="150" y1="150" x2="150" y2="210" stroke="currentColor" stroke-width="1" opacity="0.25"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skill popup overlay (inside main panel) -->
+        <div class="csk-popup-overlay" id="csk-popup" style="display:none;" onclick="closeSkillPopup(event)">
+          <div class="csk-popup-box" onclick="event.stopPropagation()">
+            <div class="csk-popup-header">
+              <div class="csk-popup-title-row">
+                <span class="csk-popup-icon" id="csk-popup-icon">✦</span>
+                <span class="csk-popup-title" id="csk-popup-title">Skill Name</span>
+                <div class="csk-popup-lvbadge" id="csk-popup-lvbadge">Lv. 1</div>
+              </div>
+              <button class="csk-popup-close" onclick="closeSkillPopup()">✕</button>
+            </div>
+            <div class="csk-popup-desc" id="csk-popup-desc"></div>
+            <!-- Upgrade section -->
+            <div class="csk-popup-upgrade">
+              <div class="csk-pupg-header">
+                <div class="cup-lv-block"><span class="cup-lv-label">Lv.</span><span class="cup-lv-cur" id="csk-pupg-cur">1</span></div>
+                <div class="cup-lv-arrow">→</div>
+                <div class="cup-lv-block"><span class="cup-lv-label">Lv.</span><span class="cup-lv-next" id="csk-pupg-next">2</span></div>
+                <div class="csk-pupg-step-wrap">
+                  <span style="font-size:12px;color:var(--text-muted);">+</span>
+                  <input type="range" class="cup-slider" id="csk-pupg-slider" min="1" max="5" value="1" oninput="onSkillUpgradeSlider(this.value)" style="width:80px;">
+                  <span id="csk-pupg-step-val" style="color:var(--accent);font-weight:700;font-size:13px;">1</span>
+                </div>
+              </div>
+              <div class="csk-pupg-res">
+                <span class="cup-res-item"><span class="cup-res-icon">📘</span><span class="cup-res-qty" id="csk-pupg-books">×4</span></span>
+                <span class="cup-res-item"><span class="cup-res-icon">💠</span><span class="cup-res-qty" id="csk-pupg-shards">×6</span></span>
+                <span class="cup-gold-icon">🪙</span><span class="cup-gold-val" id="csk-pupg-gold">800 gold</span>
+              </div>
+              <button class="cup-btn-upgrade" style="padding:10px 0;font-size:13px;" onclick="doSkillUpgrade()">⬆ Upgrade Skill</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weapon tab -->
+        <div id="cb-tab-weapon" style="display:none;flex:1;flex-direction:column;gap:0;overflow:hidden;"></div>
+
+        <!-- Other tabs placeholder -->
+        <div class="cb-nochar" id="cb-tab-other" style="display:none;">
+          <div class="cb-nochar-icon" style="font-size:16px">🔒</div>
+          <div style="font-family:'Cinzel',serif;font-size:16px;letter-spacing:.2em;color:var(--text-secondary)" data-key="comingSoon">Coming Soon</div>
+          <div class="ph-sub" data-key="comingSoonSub">This section is under development</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TERMINAL MODAL ── -->
+<div class="modal-overlay" id="modal-terminal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">Aether Terminal <span style="color:var(--terminal-green);font-size:11px;">v0.2.7</span></span>
+      <button class="modal-close" data-close="modal-terminal">✕</button>
+    </div>
+    <div class="terminal-body" id="terminal-body"></div>
+    <div class="terminal-input-row">
+      <span class="term-prompt">CMD:&nbsp;</span>
+      <input class="term-input" id="terminal-input" type="text" placeholder="Type /help for commands..." autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+</div>
+
+<!-- ── SETTINGS MODAL ── -->
+<div class="modal-overlay" id="modal-settings">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" data-key="settingsTitle">Settings</span>
+      <button class="modal-close" data-close="modal-settings">✕</button>
+    </div>
+    <div class="settings-layout">
+      <div class="settings-tabs">
+        <button class="stab active" data-tab="general"><span data-key="tabGeneral">General</span></button>
+        <button class="stab" data-tab="display"><span data-key="tabDisplay">Display</span></button>
+        <button class="stab" data-tab="graphics"><span data-key="tabGraphics">Graphics</span></button>
+        <button class="stab" data-tab="audio"><span data-key="tabAudio">Audio</span></button>
+        <button class="stab" data-tab="language"><span data-key="tabLanguage">Language</span></button>
+        <button class="stab" data-tab="controls"><span data-key="tabControls">Controls</span></button>
+        <button class="stab" data-tab="terminal"><span data-key="tabTerminal">Terminal</span></button>
+        <button class="stab" data-tab="accessibility"><span data-key="tabAccessibility">Accessibility</span></button>
+      </div>
+      <div class="settings-content">
+
+        <!-- GENERAL -->
+        <div class="settings-panel active" id="tab-general">
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgAppearance">Appearance</div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="colorTheme">Color Theme</div><div class="srow-desc" data-key="colorThemeDesc">Switch between dark and light themes</div></div>
+              <div class="sbuttons">
+                <button class="sbtn active" id="theme-dark" onclick="setTheme('dark')" data-key="themeDark">Dark</button>
+                <button class="sbtn" id="theme-light" onclick="setTheme('light')" data-key="themeLight">Light</button>
+              </div>
+            </div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="accentColor">Accent Color</div><div class="srow-desc" data-key="accentColorDesc">Primary highlight color</div></div>
+              <div class="swatches" id="accent-swatches">
+                <div class="swatch active" data-dark="#7a8fff" data-light="#b8902a" onclick="setAccent(this)" title="Default"></div>
+                <div class="swatch" data-dark="#9a6fff" data-light="#9a6fa0" onclick="setAccent(this)" title="Violet"></div>
+                <div class="swatch" data-dark="#55c9a0" data-light="#2a8a6a" onclick="setAccent(this)" title="Teal"></div>
+                <div class="swatch" data-dark="#e07a44" data-light="#c05a24" onclick="setAccent(this)" title="Amber"></div>
+                <div class="swatch" data-dark="#c96060" data-light="#a04040" onclick="setAccent(this)" title="Crimson"></div>
+                <div class="swatch" data-dark="#5ac0d8" data-light="#2a8aaa" onclick="setAccent(this)" title="Azure"></div>
+              </div>
+            </div>
+          </div>
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgScale">Interface Scale</div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="uiScale">UI Scale</div><div class="srow-desc" data-key="uiScaleDesc">Adjust overall interface size</div></div>
+              <div class="slider-row">
+                <input type="range" class="sslider" min="70" max="130" value="100" id="slider-scale" oninput="updateScale(this.value)">
+                <span class="slider-val" id="val-scale">100%</span>
+              </div>
+            </div>
+            <div class="srow" style="padding-top:4px;">
+              <div></div>
+              <div class="sbuttons">
+                <button class="sbtn" onclick="document.getElementById('slider-scale').value=85;updateScale(85)">85%</button>
+                <button class="sbtn" onclick="document.getElementById('slider-scale').value=100;updateScale(100)">100%</button>
+                <button class="sbtn" onclick="document.getElementById('slider-scale').value=115;updateScale(115)">115%</button>
+              </div>
+            </div>
+          </div>
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgBehavior">Behavior</div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="confirmExit">Confirm before Exit</div><div class="srow-desc" data-key="confirmExitDesc">Show dialog when closing</div></div>
+              <label class="toggle"><input type="checkbox" checked id="opt-confirm-exit"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="cursorGlow">Cursor Glow</div><div class="srow-desc" data-key="cursorGlowDesc">Ambient glow following the cursor</div></div>
+              <label class="toggle"><input type="checkbox" checked id="opt-cursor-glow" onchange="toggleCursorGlow(this.checked)"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="sgroup-label">Сохранение</div>
+            <div class="srow">
+              <div class="srow-left">
+                <div class="srow-name">Прогресс</div>
+                <div class="srow-desc" id="save-info-label">—</div>
+              </div>
+              <button onclick="confirmResetSave()" style="padding:6px 16px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.1em;border-radius:6px;border:1.5px solid #e05555;background:#e0555518;color:#e05555;cursor:pointer;white-space:nowrap">Сбросить</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DISPLAY -->
+        <div class="settings-panel" id="tab-display">
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgWindow">Window</div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="fullscreen">Fullscreen</div><div class="srow-desc" data-key="fullscreenDesc">Toggle browser fullscreen</div></div>
+              <label class="toggle"><input type="checkbox" id="opt-fullscreen" onchange="toggleFullscreen(this.checked)"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="resolution">Resolution Preset</div><div class="srow-desc" data-key="resolutionDesc">Canvas render resolution</div></div>
+              <select class="sselect"><option>1280 × 720</option><option selected>1920 × 1080</option><option>2560 × 1440</option></select>
+            </div>
+          </div>
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgHud">HUD</div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="showFps">Show FPS Counter</div></div><label class="toggle"><input type="checkbox" id="opt-fps" onchange="toggleFps(this.checked)"><span class="toggle-slider"></span></label></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="damageNumbers">Damage Numbers</div></div><label class="toggle"><input type="checkbox" checked id="opt-dmgnumbers"><span class="toggle-slider"></span></label></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="battleLog">Battle Log</div></div><label class="toggle"><input type="checkbox" checked id="opt-battlelog"><span class="toggle-slider"></span></label></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="turnOrder">Turn Order Preview</div></div><label class="toggle"><input type="checkbox" checked id="opt-turnorder"><span class="toggle-slider"></span></label></div>
+          </div>
+        </div>
+
+        <!-- GRAPHICS -->
+        <div class="settings-panel" id="tab-graphics">
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgPreset">Quality Preset</div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="preset">Preset</div></div>
+              <div class="sbuttons" id="preset-btns">
+                <button class="sbtn" onclick="applyPreset('low',this)" data-key="presetLow">Low</button>
+                <button class="sbtn" onclick="applyPreset('medium',this)" data-key="presetMedium">Medium</button>
+                <button class="sbtn active" onclick="applyPreset('high',this)" data-key="presetHigh">High</button>
+                <button class="sbtn" onclick="applyPreset('ultra',this)" data-key="presetUltra">Ultra</button>
+              </div>
+            </div>
+          </div>
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgEffects">Effects</div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="particles">Particle Effects</div></div><div class="slider-row"><input type="range" class="sslider" min="0" max="100" value="80" oninput="setParticleCount(this.value);this.nextElementSibling.textContent=this.value+'%'"><span class="slider-val">80%</span></div></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="screenShake">Screen Shake</div></div><label class="toggle"><input type="checkbox" checked id="opt-screenshake"><span class="toggle-slider"></span></label></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="motionBlur">Motion Blur</div></div><label class="toggle"><input type="checkbox" id="opt-motionblur" onchange="applyMotionBlur(this.checked)"><span class="toggle-slider"></span></label></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="bloom">Bloom / Glow</div></div><label class="toggle"><input type="checkbox" checked id="opt-bloom" onchange="applyBloom(this.checked)"><span class="toggle-slider"></span></label></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="bgAnim">Background Animation</div></div><label class="toggle"><input type="checkbox" checked id="opt-bganim" onchange="toggleBgAnim(this.checked)"><span class="toggle-slider"></span></label></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="grain">Film Grain</div></div><label class="toggle"><input type="checkbox" checked onchange="document.querySelector('.grain').style.display=this.checked?'block':'none'"><span class="toggle-slider"></span></label></div>
+          </div>
+        </div>
+
+        <!-- AUDIO -->
+        <div class="settings-panel" id="tab-audio">
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgVolume">Volume</div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="masterVol">Master Volume</div></div><div class="slider-row"><input type="range" class="sslider" min="0" max="100" value="80" oninput="setVolume('master',this.value);this.nextElementSibling.textContent=this.value+'%'"><span class="slider-val">80%</span></div></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="musicVol">Music</div></div><div class="slider-row"><input type="range" class="sslider" min="0" max="100" value="65" oninput="setVolume('music',this.value);this.nextElementSibling.textContent=this.value+'%'"><span class="slider-val">65%</span></div></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="sfxVol">Sound Effects</div></div><div class="slider-row"><input type="range" class="sslider" min="0" max="100" value="90" oninput="setVolume('sfx',this.value);this.nextElementSibling.textContent=this.value+'%'"><span class="slider-val">90%</span></div></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="uiVol">UI Sounds</div></div><div class="slider-row"><input type="range" class="sslider" min="0" max="100" value="50" oninput="setVolume('ui',this.value);this.nextElementSibling.textContent=this.value+'%'"><span class="slider-val">50%</span></div></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="voiceVol">Voice Acting</div></div><div class="slider-row"><input type="range" class="sslider" min="0" max="100" value="75" oninput="setVolume('voice',this.value);this.nextElementSibling.textContent=this.value+'%'"><span class="slider-val">75%</span></div></div>
+          </div>
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgAudioOpts">Options</div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="muteUnfocused">Mute When Unfocused</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          </div>
+        </div>
+
+        <!-- LANGUAGE -->
+        <div class="settings-panel" id="tab-language">
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgLang">Interface Language</div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="language">Language</div><div class="srow-desc" data-key="languageDesc">Game interface language</div></div>
+              <select class="sselect" id="lang-select" onchange="setLanguage(this.value)">
+                <option value="en">English</option>
+                <option value="ru">Русский</option>
+                <option value="zh">中文 (简体)</option>
+                <option value="ja">日本語</option>
+                <option value="de">Deutsch</option>
+                <option value="fr">Français</option>
+                <option value="ko">한국어</option>
+              </select>
+            </div>
+          </div>
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgTextOpts">Text Options</div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="fontSize">Font Size</div></div>
+              <div class="sbuttons" id="font-size-btns">
+                <button class="sbtn" onclick="setFontSize('small',this)" data-key="fontSmall">Small</button>
+                <button class="sbtn active" onclick="setFontSize('medium',this)" data-key="fontMedium">Medium</button>
+                <button class="sbtn" onclick="setFontSize('large',this)" data-key="fontLarge">Large</button>
+              </div>
+            </div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="voiceLang">Voice Language</div></div>
+              <select class="sselect"><option>English</option><option>日本語</option><option>中文</option></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="settings-panel" id="tab-controls">
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgMenuKeys">Menu Keybinds</div>
+            <div class="keybind-row">
+              <div class="srow-left"><div class="srow-name" data-key="kbSettings">Open Settings</div><div class="srow-desc" data-key="kbSettingsDesc">Toggle the settings panel</div></div>
+              <button class="kb-key" data-bind="settings" onclick="startListen(this,'settings')">P</button>
+            </div>
+            <div class="keybind-row">
+              <div class="srow-left"><div class="srow-name" data-key="kbTerminal">Open Terminal</div><div class="srow-desc" data-key="kbTerminalDesc">Toggle the Aether Terminal</div></div>
+              <button class="kb-key" data-bind="terminal" onclick="startListen(this,'terminal')">O</button>
+            </div>
+            <div class="keybind-row">
+              <div class="srow-left"><div class="srow-name" data-key="kbCloseModal">Close / Cancel</div><div class="srow-desc" data-key="kbCloseModalDesc">Close modals and dialogs</div></div>
+              <button class="kb-key" style="opacity:.5;cursor:default;">Esc</button>
+            </div>
+          </div>
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgBattleKeys">Battle Keybinds</div>
+            <div class="keybind-row"><div class="srow-left"><div class="srow-name" data-key="kbBasicAtk">Basic Attack</div></div><button class="kb-key" style="opacity:.5;cursor:default;">Q</button></div>
+            <div class="keybind-row"><div class="srow-left"><div class="srow-name" data-key="kbSkill">Skill</div></div><button class="kb-key" style="opacity:.5;cursor:default;">E</button></div>
+            <div class="keybind-row"><div class="srow-left"><div class="srow-name" data-key="kbUlt">Ultimate (slot 1–4)</div></div><button class="kb-key" style="opacity:.5;cursor:default;">1–4</button></div>
+            <div class="keybind-row"><div class="srow-left"><div class="srow-name" data-key="kbPause">Pause</div></div><button class="kb-key" style="opacity:.5;cursor:default;">Esc</button></div>
+          </div>
+        </div>
+
+        <!-- TERMINAL -->
+        <div class="settings-panel" id="tab-terminal">
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgTermAccess">Terminal Access</div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="openTerminal">Open Terminal</div><div class="srow-desc" data-key="openTerminalDesc">Launch the command interface</div></div>
+              <button class="sbtn" onclick="closeSettings();openTerminal()" data-key="launch">Launch</button>
+            </div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="termFooter">Show in Main Menu</div><div class="srow-desc" data-key="termFooterDesc">Quick-access button in footer</div></div>
+              <label class="toggle"><input type="checkbox" id="opt-terminal-footer" onchange="document.getElementById('btn-terminal-footer').style.display=this.checked?'block':'none'"><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgTermAppear">Terminal Appearance</div>
+            <div class="srow">
+              <div class="srow-left"><div class="srow-name" data-key="termFontSize">Font Size</div></div>
+              <div class="slider-row">
+                <input type="range" class="sslider" min="10" max="18" value="13" oninput="document.getElementById('terminal-body').style.fontSize=this.value+'px';this.nextElementSibling.textContent=this.value+'px'">
+                <span class="slider-val">13px</span>
+              </div>
+            </div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="termTimestamp">Timestamp Lines</div></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+          </div>
+        </div>
+
+        <!-- ACCESSIBILITY -->
+        <div class="settings-panel" id="tab-accessibility">
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgVisual">Visual</div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="reduceMotion">Reduce Motion</div><div class="srow-desc" data-key="reduceMotionDesc">Minimize animations</div></div><label class="toggle"><input type="checkbox" onchange="applyReduceMotion(this.checked)"><span class="toggle-slider"></span></label></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="highContrast">High Contrast</div></div><label class="toggle"><input type="checkbox" onchange="applyHighContrast(this.checked)"><span class="toggle-slider"></span></label></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="colorblind">Colorblind Mode</div></div><select class="sselect" onchange="applyColorblind(this.value)"><option>Off</option><option>Deuteranopia</option><option>Protanopia</option><option>Tritanopia</option></select></div>
+          </div>
+          <div class="sgroup">
+            <div class="sgroup-label" data-key="sgControlsA11y">Controls</div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="kbNav">Keyboard Navigation</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="srow"><div class="srow-left"><div class="srow-name" data-key="holdConfirm">Hold to Confirm Attacks</div></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── EXIT MODAL ── -->
+<div class="modal-overlay" id="modal-exit">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" data-key="exitTitle">Exit Game</span>
+      <button class="modal-close" data-close="modal-exit">✕</button>
+    </div>
+    <div style="padding:32px 32px 28px;text-align:center;">
+      <div class="exit-msg"><span data-key="exitQuestion">Are you sure you want to exit?</span><br><span style="font-size:13px;color:var(--text-muted)" data-key="exitWarning">Unsaved progress will be lost.</span></div>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button class="exit-btn cancel" data-close="modal-exit" data-key="cancel">Cancel</button>
+        <button class="exit-btn confirm" onclick="doExit()" data-key="exitConfirm">Exit Game</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── BATTLE INFO PANEL ── -->
+<div class="modal-overlay" id="modal-btl-info">
+  <div class="modal-box bti-box">
+    <div class="modal-header">
+      <span class="modal-title bti-title">Информация о бое</span>
+      <button class="modal-close" onclick="closeBattleInfo()">✕</button>
+    </div>
+    <div class="bti-tabs">
+      <button class="bti-tab active" data-bti="allies" onclick="switchBtiTab('allies')">Союзники</button>
+      <button class="bti-tab" data-bti="enemies" onclick="switchBtiTab('enemies')">Противники</button>
+    </div>
+    <div class="bti-body">
+      <!-- ALLIES -->
+      <div class="bti-panel active" id="bti-allies">
+        <div class="bti-list" id="bti-ally-list"></div>
+        <div class="bti-detail" id="bti-ally-detail">
+          <div class="bti-placeholder">Выбери персонажа</div>
+        </div>
+      </div>
+      <!-- ENEMIES -->
+      <div class="bti-panel" id="bti-enemies">
+        <div class="bti-list" id="bti-enemy-list"></div>
+        <div class="bti-detail" id="bti-enemy-detail">
+          <div class="bti-placeholder">Выбери противника</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="save.js"></script>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script src="battle.js"></script>
+<script src="vfx.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
